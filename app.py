@@ -1,4 +1,5 @@
 import os
+import time
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 
@@ -17,8 +18,14 @@ class Match(db.Model):
     team2 = db.Column(db.String(100), nullable=False)
     date = db.Column(db.Date, nullable=False)
 
-with app.app_context():
-    db.create_all()
+for i in range(10):
+    try:
+        with app.app_context():
+            db.create_all()
+        break
+    except Exception as e:
+        print(f"DB not ready, retrying ({i+1}/10)... {e}")
+        time.sleep(3)
 
 @app.route("/")
 def home():
